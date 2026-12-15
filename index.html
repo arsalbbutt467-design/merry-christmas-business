@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b18">
+  <meta name="description" content="A personal holiday greeting, made to share a little warmth and wonder.">
+  <title>A Holiday Greeting Made for You</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="fireworks" id="fireworks" aria-hidden="true"></div>
+
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Evergreen Greetings home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Evergreen <span class="brand-light">Greetings</span></span>
+      </a>
+      <a class="editor-link" id="editor-link" href="?editor=1">Create a greeting <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="layout">
+      <article class="card" id="greeting-card" data-theme="christmas" aria-labelledby="card-title">
+        <div class="card-frame" aria-hidden="true"></div>
+        <div class="card-content">
+          <div class="garland" aria-hidden="true">
+            <span class="bulb bulb-red"></span>
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-green"></span>
+            <span class="bulb bulb-blue"></span>
+            <span class="bulb bulb-red"></span>
+            <span class="bulb bulb-gold"></span>
+            <span class="bulb bulb-green"></span>
+          </div>
+
+          <div class="eyebrow"><span aria-hidden="true">✧</span> A LITTLE NOTE FOR YOU <span aria-hidden="true">✧</span></div>
+          <p class="season-label" id="season-label">THE MOST WONDERFUL TIME OF YEAR</p>
+          <h1 id="card-title">Merry Christmas</h1>
+          <p class="recipient-line">Especially for <span id="recipient">Emma</span></p>
+
+          <div class="tree-scene" aria-hidden="true">
+            <span class="tree-star">✦</span>
+            <span class="tree-layer tree-layer-back"></span>
+            <span class="tree-layer tree-layer-middle"></span>
+            <span class="tree-layer tree-layer-front"></span>
+            <span class="tree-trunk"></span>
+            <span class="ornament ornament-one"></span>
+            <span class="ornament ornament-two"></span>
+            <span class="ornament ornament-three"></span>
+            <span class="ornament ornament-four"></span>
+            <span class="ornament ornament-five"></span>
+            <span class="tree-glow"></span>
+          </div>
+
+          <p class="message" id="message">May your Christmas be filled with love, joy, and beautiful memories.</p>
+          <section class="gift-offer" id="gift-offer" aria-label="Money gift" hidden>
+            <p class="gift-overline">A LITTLE EXTRA JOY</p>
+            <p class="gift-offer-amount" id="gift-offer-amount"></p>
+            <p class="gift-offer-state" id="gift-offer-state"></p>
+            <button class="button receive-gift-button" id="receive-gift-button" type="button">
+              Receive Your Gift <span aria-hidden="true">→</span>
+            </button>
+            <p class="demo-label">DEMO ONLY · NO MONEY IS TRANSFERRED</p>
+          </section>
+          <div class="gift-row" aria-hidden="true">
+            <span class="gift gift-small"><span></span></span>
+            <span class="gift gift-large"><span></span></span>
+            <span class="gift gift-medium"><span></span></span>
+          </div>
+          <p class="signoff">With love,</p>
+          <p class="sender" id="sender">Arsal</p>
+          <div class="card-footnote"><span></span> MADE WITH A LITTLE HOLIDAY MAGIC <span></span></div>
+        </div>
+      </article>
+
+      <aside class="editor-panel" id="editor-panel" aria-labelledby="editor-title" hidden>
+        <div class="panel-kicker">YOUR CREATIVE STUDIO</div>
+        <h2 id="editor-title">Make it personal.</h2>
+        <p class="panel-intro">A few thoughtful details turn this greeting into something truly yours.</p>
+
+        <form id="card-form">
+          <label for="name-input">Recipient's name</label>
+          <input id="name-input" name="name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Emma">
+
+          <label for="message-input">Your message</label>
+          <textarea id="message-input" name="message" rows="4" maxlength="240" placeholder="Write a little something from the heart..."></textarea>
+          <span class="field-hint">Up to 240 characters</span>
+
+          <label for="from-input">Your name</label>
+          <input id="from-input" name="from" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Arsal">
+
+          <label for="theme-input">Occasion</label>
+          <select id="theme-input" name="theme">
+            <option value="christmas">Christmas</option>
+            <option value="newyear">New Year</option>
+          </select>
+
+          <fieldset class="gift-editor">
+            <legend>Optional money gift · DEMO ONLY</legend>
+            <p class="demo-explainer">This is a local preview only. It never charges, stores, or transfers real money.</p>
+            <label class="checkbox-row" for="gift-enabled">
+              <input id="gift-enabled" type="checkbox">
+              <span>Include a money gift</span>
+            </label>
+            <div id="gift-fields" hidden>
+              <label for="gift-amount-select">Gift amount (USD)</label>
+              <select id="gift-amount-select">
+                <option value="500">$5</option>
+                <option value="1000">$10</option>
+                <option value="2000" selected>$20</option>
+                <option value="5000">$50</option>
+                <option value="10000">$100</option>
+                <option value="custom">Custom amount</option>
+              </select>
+              <div id="custom-amount-field" hidden>
+                <label for="custom-amount-input">Custom amount (USD)</label>
+                <input id="custom-amount-input" type="number" min="1" max="500" step="0.01" inputmode="decimal" placeholder="1.00–500.00">
+              </div>
+              <label for="gift-note-input">Personal gift note</label>
+              <textarea id="gift-note-input" rows="3" maxlength="180" placeholder="A little something to make you smile..."></textarea>
+              <label for="payment-method">Payment method</label>
+              <select id="payment-method">
+                <option value="demo">DEMO preview — no payment collected</option>
+                <option value="stripe" disabled>Stripe Checkout — not configured</option>
+                <option value="other" disabled>Other approved provider — not configured</option>
+              </select>
+              <label for="demo-payment-state">Demo payment state</label>
+              <select id="demo-payment-state">
+                <option value="pending">Pending (DEMO)</option>
+                <option value="paid">Paid (DEMO simulation)</option>
+                <option value="failed">Failed (DEMO simulation)</option>
+              </select>
+              <p class="demo-explainer">Demo states are simulations stored only in this browser. They never charge or transfer money.</p>
+            </div>
+            <p class="gift-validation" id="gift-validation" role="status" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="button-row">
+            <button class="button button-primary" type="submit">Preview greeting</button>
+            <button class="button button-secondary" id="reset-button" type="reset">Reset</button>
+          </div>
+          <p class="preview-status" id="preview-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="share-box">
+          <h3>Your shareable link</h3>
+          <p>Anyone with this link can open your personalized card.</p>
+          <div class="share-controls">
+            <input id="share-link" type="text" aria-label="Personalized shareable link" readonly>
+            <button class="button button-copy" id="copy-button" type="button">Copy</button>
+          </div>
+          <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <a class="back-link" id="back-link" href="./">← View the recipient's card</a>
+      </aside>
+    </main>
+
+    <footer class="site-footer">A small reminder that the best gifts are the ones we share.</footer>
+  </div>
+
+  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-dialog-title">
+    <button class="dialog-close" id="close-gift-dialog" type="button" aria-label="Close gift details">×</button>
+    <p class="panel-kicker">A GIFT FROM SOMEONE WHO CARES</p>
+    <h2 id="gift-dialog-title">A little something for you.</h2>
+    <p class="dialog-gift-amount" id="dialog-gift-amount"></p>
+    <p class="dialog-sender" id="dialog-sender"></p>
+    <div class="dialog-note" id="dialog-note" hidden>
+      <p class="gift-overline">A PERSONAL NOTE</p>
+      <p id="dialog-note-text"></p>
+    </div>
+    <p class="dialog-gift-state" id="dialog-gift-state" role="status" aria-live="polite"></p>
+    <label for="claim-method">Recipient payout method</label>
+    <select id="claim-method">
+      <option value="demo">DEMO claim — no payout details collected</option>
+      <option value="stripe-connect" disabled>Stripe Connect — not configured</option>
+      <option value="other" disabled>Other approved provider — not configured</option>
+    </select>
+    <button class="button button-primary claim-gift-button" id="claim-gift-button" type="button">Claim demo gift</button>
+    <p class="demo-explainer">DEMO ONLY. No payment, payout, or transfer occurs. A real claim requires a configured provider and verified recipient.</p>
+  </dialog>
+</body>
+</html>
