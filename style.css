@@ -937,20 +937,20 @@ a:focus-visible {
   animation-delay: 1.9s;
 }
 
-.card[data-theme="newyear"] {
+.card[data-design="Golden New Year"] {
   border-color: rgba(234, 198, 102, .9);
   background:
     radial-gradient(ellipse at 50% 42%, rgba(148, 105, 37, .31), transparent 48%),
     linear-gradient(155deg, #27301e, #1c2118 62%, #131a16);
 }
 
-.card[data-theme="newyear"] .tree-layer-back { border-bottom-color: #9b7232; }
-.card[data-theme="newyear"] .tree-layer-middle { border-bottom-color: #85602b; }
-.card[data-theme="newyear"] .tree-layer-front { border-bottom-color: #705126; }
-.card[data-theme="newyear"] .tree-glow { background: rgba(232, 185, 74, .19); }
-.card[data-theme="newyear"] .gift { background: linear-gradient(135deg, #d0a646, #825d21); }
-.card[data-theme="newyear"] .gift-large { background: linear-gradient(135deg, #e1c277, #9b782f); }
-.card[data-theme="newyear"] .tree-star { color: #fff0b0; text-shadow: 0 0 11px #fff0b0, 0 0 30px #f0b52c; }
+.card[data-design="Golden New Year"] .tree-layer-back { border-bottom-color: #9b7232; }
+.card[data-design="Golden New Year"] .tree-layer-middle { border-bottom-color: #85602b; }
+.card[data-design="Golden New Year"] .tree-layer-front { border-bottom-color: #705126; }
+.card[data-design="Golden New Year"] .tree-glow { background: rgba(232, 185, 74, .19); }
+.card[data-design="Golden New Year"] .gift { background: linear-gradient(135deg, #d0a646, #825d21); }
+.card[data-design="Golden New Year"] .gift-large { background: linear-gradient(135deg, #e1c277, #9b782f); }
+.card[data-design="Golden New Year"] .tree-star { color: #fff0b0; text-shadow: 0 0 11px #fff0b0, 0 0 30px #f0b52c; }
 body.theme-newyear {
   background:
     radial-gradient(ellipse at 50% 12%, rgba(119, 89, 39, .42), transparent 49%),

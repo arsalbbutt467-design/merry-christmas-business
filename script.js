@@ -23,6 +23,13 @@
     "Winter Watercolor",
     "New Year Luxury"
   ];
+  const requestedDesign = params.get("design");
+  const requestedTheme = params.get("theme");
+  const initialDesign = params.has("design")
+    ? (allowedDesigns.includes(requestedDesign) ? requestedDesign : defaults.design)
+    : requestedTheme && requestedTheme.toLowerCase() === "newyear"
+      ? "Golden New Year"
+      : defaults.design;
   const snowContainer = document.getElementById("snow");
   const card = document.getElementById("greeting-card");
   const editorPanel = document.getElementById("editor-panel");
@@ -54,9 +61,7 @@
   const orderMode = !editorMode && params.get("order") === "1";
   let currentValues = null;
   let activeDemoGiftId = params.get("gift");
-  let activeDesign = allowedDesigns.includes(params.get("design"))
-    ? params.get("design")
-    : defaults.design;
+  let activeDesign = initialDesign;
 
   function getParameter(key, fallback) {
     const value = params.get(key);
@@ -568,7 +573,7 @@
     message: getParameter("message", defaults.message),
     from: getParameter("from", defaults.from),
     theme: getTheme(params.get("theme")),
-    design: getDesign(params.get("design")),
+    design: initialDesign,
     gift: initialDemoGift || (!editorMode && requestedDemoGiftId
       ? { enabled: true, unavailable: true, status: "pending" }
       : null)
