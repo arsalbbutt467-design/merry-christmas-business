@@ -19,7 +19,10 @@
         <span class="brand-mark" aria-hidden="true">✦</span>
         <span>Evergreen <span class="brand-light">Greetings</span></span>
       </a>
-      <a class="editor-link" id="editor-link" href="?editor=1">Create a greeting <span aria-hidden="true">↗</span></a>
+      <nav class="header-actions" aria-label="Greeting actions">
+        <a class="editor-link" id="editor-link" href="?editor=1">Create a greeting <span aria-hidden="true">↗</span></a>
+        <a class="editor-link order-link" id="order-link" href="?order=1">Place an order <span aria-hidden="true">↗</span></a>
+      </nav>
     </header>
 
     <main class="layout">
@@ -124,8 +127,7 @@
               <label for="payment-method">Payment method</label>
               <select id="payment-method">
                 <option value="demo">DEMO preview — no payment collected</option>
-                <option value="stripe" disabled>Stripe Checkout — not configured</option>
-                <option value="other" disabled>Other approved provider — not configured</option>
+                <option value="disabled" disabled>Live checkout — disabled pending provider approval</option>
               </select>
               <label for="demo-payment-state">Demo payment state</label>
               <select id="demo-payment-state">
@@ -157,6 +159,81 @@
 
         <a class="back-link" id="back-link" href="./">← View the recipient's card</a>
       </aside>
+
+      <aside class="editor-panel order-panel" id="order-panel" aria-labelledby="order-title" hidden>
+        <div class="panel-kicker">EVERGREEN GREETINGS</div>
+        <h2 id="order-title">Place your order.</h2>
+        <p class="panel-intro">Share the details for your personalized Christmas or New Year greeting.</p>
+        <p class="order-demo-notice">Money-gift selections are <strong>DEMO ONLY</strong>. They are not payments, and no money is collected or transferred.</p>
+        <p class="order-demo-notice">This form is a card-order request, not checkout. No card payment is collected; payment stays <strong>Not configured / Unpaid</strong> until a verified provider is approved and connected.</p>
+        <p class="order-demo-notice">After submitting, keep the order ID shown in the confirmation. It means your request was saved; it is not a payment receipt or confirmation that a card has been delivered. This form does not send an email receipt.</p>
+
+        <form id="order-form" method="dialog" target="order-response-frame">
+          <input id="order-request-id" name="submission_key" type="hidden">
+          <div class="order-honeypot" aria-hidden="true">
+            <label for="order-website">Leave this field blank
+              <input id="order-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </label>
+          </div>
+
+          <fieldset class="order-fields" id="order-fields">
+            <legend>Customer details</legend>
+            <label for="order-customer-name">Your name</label>
+            <input id="order-customer-name" name="customer_name" type="text" maxlength="80" autocomplete="name" required>
+
+            <label for="order-customer-email">Email address</label>
+            <input id="order-customer-email" name="customer_email" type="email" maxlength="254" autocomplete="email" required>
+
+            <label for="order-recipient-name">Recipient's name</label>
+            <input id="order-recipient-name" name="recipient_name" type="text" maxlength="80" required>
+
+            <label for="order-occasion">Occasion</label>
+            <select id="order-occasion" name="occasion" required>
+              <option value="christmas">Christmas</option>
+              <option value="newyear">New Year</option>
+            </select>
+
+            <label for="order-message">Personalized greeting message</label>
+            <textarea id="order-message" name="greeting_message" rows="4" maxlength="500" required placeholder="Write the message exactly as you would like it shown."></textarea>
+            <span class="field-hint">Up to 500 characters</span>
+
+            <label for="order-sender-name">Sender name</label>
+            <input id="order-sender-name" name="sender_name" type="text" maxlength="80" required>
+
+            <label for="order-design">Card design / theme</label>
+            <select id="order-design" name="card_design" required>
+              <option value="Evergreen Classic">Evergreen Classic</option>
+              <option value="Golden New Year">Golden New Year</option>
+            </select>
+
+            <label for="order-gift-amount">Optional money gift · DEMO ONLY</label>
+            <select id="order-gift-amount" name="gift_amount">
+              <option value="none">No money gift</option>
+              <option value="500">$5 · DEMO ONLY</option>
+              <option value="1000">$10 · DEMO ONLY</option>
+              <option value="2000">$20 · DEMO ONLY</option>
+              <option value="5000">$50 · DEMO ONLY</option>
+              <option value="10000">$100 · DEMO ONLY</option>
+            </select>
+            <label for="order-gift-note">Optional gift note</label>
+            <textarea id="order-gift-note" name="gift_note" rows="2" maxlength="180" placeholder="A short personal note (optional)."></textarea>
+
+            <label for="order-instructions">Additional instructions</label>
+            <textarea id="order-instructions" name="additional_instructions" rows="3" maxlength="1000" placeholder="Spelling, capitalization, or other details (optional)."></textarea>
+          </fieldset>
+
+          <p class="order-privacy-note">When you submit, these details are sent to the configured Apps Script endpoint and saved to the private order spreadsheet only if the server confirms the save. Please do not enter card numbers, passwords, or banking details.</p>
+          <div class="button-row order-button-row">
+            <button class="button button-primary" id="place-order-button" type="submit">Place Order</button>
+            <button class="button button-secondary" type="reset">Reset</button>
+          </div>
+          <p class="order-status" id="order-status" role="status" aria-live="polite"></p>
+          <p class="order-endpoint-note" id="order-endpoint-note">Order submission is not connected yet. No order has been sent or saved. The site owner must configure and deploy the private Google Sheets endpoint first.</p>
+        </form>
+
+        <iframe class="order-response-frame" id="order-response-frame" name="order-response-frame" title="Order submission response" tabindex="-1"></iframe>
+        <a class="back-link" id="order-back-link" href="./">← Return to the greeting card</a>
+      </aside>
     </main>
 
     <footer class="site-footer">A small reminder that the best gifts are the ones we share.</footer>
@@ -176,8 +253,7 @@
     <label for="claim-method">Recipient payout method</label>
     <select id="claim-method">
       <option value="demo">DEMO claim — no payout details collected</option>
-      <option value="stripe-connect" disabled>Stripe Connect — not configured</option>
-      <option value="other" disabled>Other approved provider — not configured</option>
+      <option value="disabled" disabled>Recipient payout — unavailable; DEMO ONLY</option>
     </select>
     <button class="button button-primary claim-gift-button" id="claim-gift-button" type="button">Claim demo gift</button>
     <p class="demo-explainer">DEMO ONLY. No payment, payout, or transfer occurs. A real claim requires a configured provider and verified recipient.</p>

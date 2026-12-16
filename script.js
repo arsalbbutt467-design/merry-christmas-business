@@ -8,12 +8,15 @@
     from: "Arsal",
     theme: "christmas"
   };
+  const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxokZ2X0ILyX9HioOcOoJJpaxo-zNKUN_Rsrup0NuKZ1DJjVzl42Q4fEeNnJ1gLVY4RDA/exec";
   const params = new URLSearchParams(window.location.search);
   const allowedThemes = ["christmas", "newyear"];
   const snowContainer = document.getElementById("snow");
   const card = document.getElementById("greeting-card");
   const editorPanel = document.getElementById("editor-panel");
+  const orderPanel = document.getElementById("order-panel");
   const form = document.getElementById("card-form");
+  const orderForm = document.getElementById("order-form");
   const nameInput = document.getElementById("name-input");
   const messageInput = document.getElementById("message-input");
   const fromInput = document.getElementById("from-input");
@@ -36,6 +39,7 @@
   const allowedDemoStates = ["pending", "paid", "failed", "claimed"];
   const demoGiftStoragePrefix = "evergreen-demo-gift-v1:";
   const editorMode = params.get("editor") === "1";
+  const orderMode = !editorMode && params.get("order") === "1";
   let currentValues = null;
   let activeDemoGiftId = params.get("gift");
 
@@ -318,6 +322,178 @@
       : "Couldn't copy automatically. Select and copy the link above.";
   }
 
+  function createOrderRequestId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+
+    return `eg-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  function getConfiguredOrderEndpoint() {
+    if (!ORDER_ENDPOINT.trim()) {
+      return "";
+    }
+
+    try {
+      const endpoint = new URL(ORDER_ENDPOINT);
+      return endpoint.protocol === "https:" &&
+        endpoint.hostname === "script.google.com" &&
+        /^\/macros\/s\/[^/]+\/exec$/.test(endpoint.pathname)
+        ? endpoint.href
+        : "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function setOrderStatus(message, state) {
+    const status = document.getElementById("order-status");
+    status.textContent = message;
+    status.dataset.state = state || "error";
+  }
+
+  function setupOrderForm() {
+    const endpoint = getConfiguredOrderEndpoint();
+    const endpointNote = document.getElementById("order-endpoint-note");
+    const requestId = document.getElementById("order-request-id");
+    const orderFields = document.getElementById("order-fields");
+    const submitButton = document.getElementById("place-order-button");
+    const resetButton = orderForm.querySelector('button[type="reset"]');
+    const responseFrame = document.getElementById("order-response-frame");
+    const honeypot = document.getElementById("order-website");
+    let activeSubmissionKey = "";
+    let isSubmitting = false;
+    let timeoutId = 0;
+
+    requestId.value = createOrderRequestId();
+    if (endpoint) {
+      orderForm.method = "post";
+      orderForm.action = endpoint;
+      endpointNote.hidden = true;
+    } else if (ORDER_ENDPOINT.trim()) {
+      endpointNote.textContent = "The Apps Script URL is invalid. No order has been sent; configure the HTTPS /exec URL in script.js.";
+    }
+
+    function unlockForm() {
+      orderFields.disabled = false;
+      submitButton.disabled = false;
+      resetButton.disabled = false;
+      submitButton.textContent = "Place Order";
+    }
+
+    function rotateRequestKey() {
+      if (isSubmitting || orderFields.disabled) {
+        return;
+      }
+      requestId.value = createOrderRequestId();
+      activeSubmissionKey = "";
+      setOrderStatus("", "");
+    }
+
+    orderForm.addEventListener("input", rotateRequestKey);
+    orderForm.addEventListener("change", rotateRequestKey);
+    orderForm.addEventListener("reset", (event) => {
+      if (isSubmitting) {
+        event.preventDefault();
+        return;
+      }
+
+      window.setTimeout(() => {
+        unlockForm();
+        requestId.value = createOrderRequestId();
+        activeSubmissionKey = "";
+        setOrderStatus("", "");
+      }, 0);
+    });
+
+    orderForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (isSubmitting || orderFields.disabled) {
+        return;
+      }
+
+      if (!orderForm.reportValidity()) {
+        return;
+      }
+      if (!endpoint) {
+        setOrderStatus("Order submission is not connected. No order has been sent or saved. The site owner must configure the Apps Script endpoint first.", "error");
+        return;
+      }
+      if (honeypot.value.trim()) {
+        setOrderStatus("This submission could not be accepted. Please reload the form and try again.", "error");
+        return;
+      }
+
+      activeSubmissionKey = requestId.value;
+      isSubmitting = true;
+      submitButton.disabled = true;
+      resetButton.disabled = true;
+      submitButton.textContent = "Submitting...";
+      setOrderStatus("Submitting your order securely. Please wait for confirmation.", "pending");
+
+      timeoutId = window.setTimeout(() => {
+        if (!isSubmitting) {
+          return;
+        }
+        isSubmitting = false;
+        unlockForm();
+        setOrderStatus("No server confirmation was received. Your order is not confirmed. You can retry with the same details; duplicate requests are protected.", "error");
+      }, 30000);
+
+      try {
+        orderForm.target = responseFrame.name;
+        HTMLFormElement.prototype.submit.call(orderForm);
+        orderFields.disabled = true;
+      } catch (error) {
+        window.clearTimeout(timeoutId);
+        isSubmitting = false;
+        unlockForm();
+        setOrderStatus("The order could not be sent. No confirmation was received; please try again.", "error");
+      }
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== responseFrame.contentWindow) {
+        return;
+      }
+
+      const result = event.data;
+      if (
+        !result ||
+        result.type !== "evergreen-order-result" ||
+        typeof result.success !== "boolean" ||
+        !activeSubmissionKey ||
+        result.submissionKey !== activeSubmissionKey
+      ) {
+        return;
+      }
+
+      window.clearTimeout(timeoutId);
+      isSubmitting = false;
+      resetButton.disabled = false;
+      submitButton.textContent = "Place Order";
+
+      if (result.success && typeof result.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(result.orderId)) {
+        orderFields.disabled = true;
+        submitButton.disabled = true;
+        const duplicateText = result.duplicate ? " This was already saved." : "";
+        setOrderStatus(`Order ${result.orderId} was confirmed and saved.${duplicateText} This confirms your request only; no payment was collected (Not configured / Unpaid), and no card has been delivered.`, "success");
+        activeSubmissionKey = "";
+        return;
+      }
+
+      unlockForm();
+      activeSubmissionKey = "";
+      setOrderStatus(
+        typeof result.message === "string" && result.message.length <= 240
+          ? result.message
+          : "The order could not be confirmed. Please check the details and try again.",
+        "error"
+      );
+    });
+  }
+
   const requestedDemoGiftId = activeDemoGiftId;
   const initialDemoGift = readDemoGift(requestedDemoGiftId);
   if (editorMode && !initialDemoGift) {
@@ -361,13 +537,28 @@
     shareLink.value = createShareUrl(currentValues);
   } else {
     const editorUrl = new URL(window.location.href);
+    editorUrl.searchParams.delete("order");
     editorUrl.searchParams.set("editor", "1");
     document.getElementById("editor-link").href = editorUrl.href;
   }
 
+  const orderUrl = new URL(window.location.href);
+  orderUrl.searchParams.delete("editor");
+  orderUrl.searchParams.set("order", "1");
+  document.getElementById("order-link").href = orderUrl.href;
+  if (orderMode) {
+    orderPanel.hidden = false;
+    document.getElementById("editor-link").hidden = true;
+    document.getElementById("order-link").hidden = true;
+  }
+
   const backUrl = new URL(window.location.href);
   backUrl.searchParams.delete("editor");
+  backUrl.searchParams.delete("order");
   document.getElementById("back-link").href = backUrl.href;
+  document.getElementById("order-back-link").href = backUrl.href;
+
+  setupOrderForm();
 
   if (editorMode) {
     function handleLivePreview() {

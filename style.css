@@ -72,6 +72,12 @@ a {
   font-family: Arial, sans-serif;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -94,6 +100,7 @@ a {
 }
 
 .editor-link {
+  white-space: nowrap;
   color: #e4d7b5;
   font-size: 12px;
   letter-spacing: .035em;
@@ -521,6 +528,98 @@ a:focus-visible {
   background: #0c251e;
 }
 
+.order-panel form {
+  gap: 0;
+}
+
+.order-fields {
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 8px 14px 14px;
+  border: 1px solid rgba(215, 184, 111, .28);
+}
+
+.order-fields legend {
+  padding: 0 7px;
+  color: var(--gold-bright);
+  font-size: 15px;
+}
+
+.order-fields:disabled {
+  opacity: .7;
+}
+
+.order-demo-notice,
+.order-privacy-note,
+.order-endpoint-note {
+  color: #bec9b8;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.order-demo-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--gold);
+  background: rgba(215, 184, 111, .07);
+}
+
+.order-demo-notice strong {
+  color: var(--gold-bright);
+}
+
+.order-privacy-note {
+  margin: 12px 0 0;
+}
+
+.order-button-row {
+  margin-top: 14px;
+}
+
+.order-status,
+.order-endpoint-note {
+  min-height: 16px;
+  margin: 8px 0 0;
+}
+
+.order-status {
+  color: #f0c58c;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.order-status[data-state="success"] {
+  color: #b7dfb0;
+}
+
+.order-status[data-state="error"] {
+  color: #f0b5a8;
+}
+
+.order-endpoint-note {
+  color: #f0c58c;
+}
+
+.order-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.order-response-frame {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .field-hint {
   margin-top: 5px;
   color: #9da69a;
@@ -808,13 +907,23 @@ body.theme-newyear .fireworks {
 }
 
 @media (max-width: 380px) {
+  .site-header {
+    gap: 8px;
+  }
+
   .brand {
-    gap: 6px;
-    font-size: 13px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
   }
 
   .editor-link {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   .card {
