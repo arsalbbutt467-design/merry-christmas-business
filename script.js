@@ -10,7 +10,6 @@
     design: "Evergreen Classic"
   };
   const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxokZ2X0ILyX9HioOcOoJJpaxo-zNKUN_Rsrup0NuKZ1DJjVzl42Q4fEeNnJ1gLVY4RDA/exec";
-  const ORDER_RESPONSE_ORIGIN = "https://n-mz37ktoajh4t52iefkwnzqg3yovb4pq76akpwoa-0lu-script.googleusercontent.com";
   const params = new URLSearchParams(window.location.search);
   const allowedThemes = ["christmas", "newyear"];
   const allowedDesigns = [
@@ -404,7 +403,43 @@
   }
 
   function isAppsScriptResponseOrigin(origin) {
-    return origin === ORDER_RESPONSE_ORIGIN;
+    try {
+      const responseOrigin = new URL(origin);
+      return responseOrigin.protocol === "https:" &&
+        !responseOrigin.port &&
+        /^(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/i.test(responseOrigin.hostname);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function isOrderResponseFrameSource(source, responseFrame) {
+    if (!source || !responseFrame.contentWindow) {
+      return false;
+    }
+
+    const pendingWindows = [responseFrame.contentWindow];
+    const visitedWindows = new Set();
+    while (pendingWindows.length) {
+      const frameWindow = pendingWindows.pop();
+      if (frameWindow === source) {
+        return true;
+      }
+      if (visitedWindows.has(frameWindow)) {
+        continue;
+      }
+      visitedWindows.add(frameWindow);
+
+      try {
+        for (let index = 0; index < frameWindow.frames.length; index += 1) {
+          pendingWindows.push(frameWindow.frames[index]);
+        }
+      } catch (error) {
+        // Cross-origin frame access is expected to fail closed.
+      }
+    }
+
+    return false;
   }
 
   function setupOrderForm() {
@@ -518,7 +553,10 @@
     });
 
     window.addEventListener("message", (event) => {
-      if (!isAppsScriptResponseOrigin(event.origin)) {
+      if (
+        !isAppsScriptResponseOrigin(event.origin) ||
+        !isOrderResponseFrameSource(event.source, responseFrame)
+      ) {
         return;
       }
 
@@ -530,6 +568,9 @@
         result.type !== "evergreen-order-result" ||
         typeof result.success !== "boolean" ||
         typeof result.duplicate !== "boolean" ||
+        typeof result.orderId !== "string" ||
+        typeof result.message !== "string" ||
+        result.message.length > 240 ||
         !activeSubmissionKey ||
         result.submissionKey !== activeSubmissionKey
       ) {
