@@ -402,6 +402,10 @@
     status.dataset.state = state || "error";
   }
 
+  function logOrderDiagnostic(stage, details) {
+    console.info(`[Evergreen order] ${stage}`, details);
+  }
+
   function isAppsScriptResponseOrigin(origin) {
     try {
       const responseOrigin = new URL(origin);
@@ -459,6 +463,11 @@
     let activeSubmissionKey = "";
     let isSubmitting = false;
     let timeoutId = 0;
+    let submissionStartedAt = 0;
+    let responseFrameLoadObserved = false;
+    let responseMessagesSeen = 0;
+    let validOriginMessagesSeen = 0;
+    let matchedKeyMessagesSeen = 0;
 
     requestId.value = createOrderRequestId();
     orderRecipient.value = getParameter("name", "");
@@ -489,6 +498,17 @@
       activeSubmissionKey = "";
       setOrderStatus("", "");
     }
+
+    responseFrame.addEventListener("load", () => {
+      if (!isSubmitting) {
+        return;
+      }
+
+      responseFrameLoadObserved = true;
+      logOrderDiagnostic("response-frame-loaded", {
+        elapsedMs: Date.now() - submissionStartedAt
+      });
+    });
 
     orderForm.addEventListener("input", rotateRequestKey);
     orderForm.addEventListener("change", rotateRequestKey);
@@ -526,6 +546,16 @@
 
       activeSubmissionKey = requestId.value;
       isSubmitting = true;
+      submissionStartedAt = Date.now();
+      responseFrameLoadObserved = false;
+      responseMessagesSeen = 0;
+      validOriginMessagesSeen = 0;
+      matchedKeyMessagesSeen = 0;
+      logOrderDiagnostic("submission-started", {
+        endpointConfigured: Boolean(endpoint),
+        submissionKeyPresent: Boolean(activeSubmissionKey),
+        responseFrameNamed: Boolean(responseFrame.name)
+      });
       submitButton.disabled = true;
       resetButton.disabled = true;
       submitButton.textContent = "Submitting...";
@@ -537,6 +567,13 @@
         }
         isSubmitting = false;
         unlockForm();
+        logOrderDiagnostic("confirmation-timeout", {
+          elapsedMs: Date.now() - submissionStartedAt,
+          responseFrameLoadObserved,
+          responseMessagesSeen,
+          validOriginMessagesSeen,
+          matchedKeyMessagesSeen
+        });
         setOrderStatus("No server confirmation was received. Your order is not confirmed. You can retry with the same details; duplicate requests are protected.", "error");
       }, 30000);
 
@@ -544,45 +581,86 @@
         orderForm.target = responseFrame.name;
         HTMLFormElement.prototype.submit.call(orderForm);
         orderFields.disabled = true;
+        logOrderDiagnostic("form-post-started", { targetConfigured: orderForm.target === responseFrame.name });
       } catch (error) {
         window.clearTimeout(timeoutId);
         isSubmitting = false;
         unlockForm();
+        logOrderDiagnostic("form-post-threw", {
+          errorName: error && typeof error.name === "string" ? error.name : "unknown"
+        });
         setOrderStatus("The order could not be sent. No confirmation was received; please try again.", "error");
       }
     });
 
     window.addEventListener("message", (event) => {
-      if (
-        !isAppsScriptResponseOrigin(event.origin) ||
-        !isOrderResponseFrameSource(event.source, responseFrame)
-      ) {
+      const originAllowed = isAppsScriptResponseOrigin(event.origin);
+      const sourceInResponseFrame = isOrderResponseFrameSource(event.source, responseFrame);
+      if (!originAllowed || !sourceInResponseFrame) {
+        const originHost = (() => {
+          try {
+            return new URL(event.origin).hostname;
+          } catch (error) {
+            return "invalid";
+          }
+        })();
+        responseMessagesSeen += 1;
+        logOrderDiagnostic("message-rejected-origin-or-source", {
+          originHost,
+          originAllowed,
+          sourceInResponseFrame
+        });
         return;
       }
 
+      responseMessagesSeen += 1;
+      validOriginMessagesSeen += 1;
       const result = event.data;
+      const isObject = Boolean(result) && typeof result === "object" && !Array.isArray(result);
+      const typeValid = isObject && result.type === "evergreen-order-result";
+      const keyPresent = isObject && typeof result.submissionKey === "string" && result.submissionKey.length > 0;
+      const keyMatches = keyPresent && Boolean(activeSubmissionKey) && result.submissionKey === activeSubmissionKey;
+      const orderIdValid = isObject && typeof result.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(result.orderId);
+      if (keyMatches) {
+        matchedKeyMessagesSeen += 1;
+      }
+      logOrderDiagnostic("message-received", {
+        originAllowed,
+        sourceInResponseFrame,
+        typeValid,
+        successFlagValid: isObject && typeof result.success === "boolean",
+        duplicateFlagValid: isObject && typeof result.duplicate === "boolean",
+        keyPresent,
+        keyMatches,
+        orderIdValid,
+        messageFieldValid: isObject && typeof result.message === "string" && result.message.length <= 240
+      });
+
       if (
-        !result ||
-        typeof result !== "object" ||
-        Array.isArray(result) ||
-        result.type !== "evergreen-order-result" ||
+        !isObject ||
+        !typeValid ||
         typeof result.success !== "boolean" ||
         typeof result.duplicate !== "boolean" ||
         typeof result.orderId !== "string" ||
         typeof result.message !== "string" ||
         result.message.length > 240 ||
         !activeSubmissionKey ||
-        result.submissionKey !== activeSubmissionKey
+        !keyMatches
       ) {
         return;
       }
 
       window.clearTimeout(timeoutId);
       isSubmitting = false;
+      logOrderDiagnostic("correlated-response-accepted", {
+        success: result.success,
+        duplicate: result.duplicate,
+        orderIdValid
+      });
       resetButton.disabled = false;
       submitButton.textContent = "Place Order";
 
-      if (result.success && typeof result.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(result.orderId)) {
+      if (result.success && orderIdValid) {
         orderFields.disabled = true;
         submitButton.disabled = true;
         const duplicateText = result.duplicate ? " This was already saved." : "";
@@ -593,6 +671,11 @@
 
       unlockForm();
       activeSubmissionKey = "";
+      if (result.success) {
+        logOrderDiagnostic("success-rejected-invalid-order-id", { orderIdValid });
+      } else {
+        logOrderDiagnostic("server-rejected-order", { messagePresent: Boolean(result.message.trim()) });
+      }
       setOrderStatus(
         !result.success && typeof result.message === "string" &&
           result.message.trim() && result.message.length <= 240

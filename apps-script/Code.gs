@@ -62,6 +62,10 @@ function setupOrderSheet() {
 
 function doPost(event) {
   const parameters = event && event.parameter ? event.parameter : {};
+  logOrderDiagnostic_("request-received", {
+    hasSubmissionKey: typeof parameters.submission_key === "string" && Boolean(parameters.submission_key),
+    hasPostData: Boolean(event && event.postData)
+  });
   const response = {
     type: "evergreen-order-result",
     success: false,
@@ -80,6 +84,7 @@ function doPost(event) {
 
     const order = validateOrder_(parameters);
     response.submissionKey = order.submissionKey;
+    logOrderDiagnostic_("request-validated", { hasSubmissionKey: true });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -99,6 +104,10 @@ function doPost(event) {
         response.duplicate = true;
         response.orderId = existingOrderId;
         response.message = "";
+        logOrderDiagnostic_("duplicate-verified", {
+          orderIdFormatValid: true,
+          responseWillConfirm: true
+        });
         return createResponsePage_(response);
       }
 
@@ -137,6 +146,10 @@ function doPost(event) {
       response.success = true;
       response.orderId = String(savedOrder.values[0]);
       response.message = "";
+      logOrderDiagnostic_("sheet-save-verified", {
+        orderIdFormatValid: /^EG-\d{8}-[A-F0-9-]{36}$/.test(response.orderId),
+        submissionKeyPresent: Boolean(response.submissionKey)
+      });
     } finally {
       lock.releaseLock();
     }
@@ -144,7 +157,10 @@ function doPost(event) {
     if (error && error.isUserError) {
       response.message = error.message;
     } else {
-      console.error("Order submission failed: " + (error && error.stack ? error.stack : String(error)));
+      console.error("[Evergreen order] request-failed", {
+        errorName: error && typeof error.name === "string" ? error.name : "unknown",
+        userError: Boolean(error && error.isUserError)
+      });
       response.message = "The order could not be saved or confirmed. Please try again later.";
     }
   }
@@ -339,6 +355,12 @@ function userError_(message) {
 }
 
 function createResponsePage_(response) {
+  logOrderDiagnostic_("response-page-created", {
+    success: response.success === true,
+    duplicate: response.duplicate === true,
+    submissionKeyPresent: typeof response.submissionKey === "string" && Boolean(response.submissionKey),
+    orderIdFormatValid: typeof response.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(response.orderId)
+  });
   const json = JSON.stringify(response)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -351,4 +373,8 @@ function createResponsePage_(response) {
     JSON.stringify(ORDER_CONFIG.responseOrigin) + ");</script></body></html>";
   return HtmlService.createHtmlOutput(html)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function logOrderDiagnostic_(stage, details) {
+  console.info("[Evergreen order] " + stage + " " + JSON.stringify(details));
 }
