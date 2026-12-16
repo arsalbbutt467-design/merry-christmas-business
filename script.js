@@ -6,12 +6,23 @@
     name: "Emma",
     message: "May your Christmas be filled with love, joy, and beautiful memories.",
     from: "Arsal",
-    theme: "christmas"
+    theme: "christmas",
+    design: "Evergreen Classic"
   };
   const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxokZ2X0ILyX9HioOcOoJJpaxo-zNKUN_Rsrup0NuKZ1DJjVzl42Q4fEeNnJ1gLVY4RDA/exec";
   const ORDER_RESPONSE_ORIGIN = "https://n-mz37ktoajh4t52iefkwnzqg3yovb4pq76akpwoa-0lu-script.googleusercontent.com";
   const params = new URLSearchParams(window.location.search);
   const allowedThemes = ["christmas", "newyear"];
+  const allowedDesigns = [
+    "Evergreen Classic",
+    "Golden New Year",
+    "Royal Christmas",
+    "Minimal Christmas",
+    "Cute Christmas",
+    "Romantic Christmas",
+    "Winter Watercolor",
+    "New Year Luxury"
+  ];
   const snowContainer = document.getElementById("snow");
   const card = document.getElementById("greeting-card");
   const editorPanel = document.getElementById("editor-panel");
@@ -43,6 +54,9 @@
   const orderMode = !editorMode && params.get("order") === "1";
   let currentValues = null;
   let activeDemoGiftId = params.get("gift");
+  let activeDesign = allowedDesigns.includes(params.get("design"))
+    ? params.get("design")
+    : defaults.design;
 
   function getParameter(key, fallback) {
     const value = params.get(key);
@@ -52,6 +66,10 @@
   function getTheme(value) {
     const theme = (value || "").toLowerCase();
     return allowedThemes.includes(theme) ? theme : defaults.theme;
+  }
+
+  function getDesign(value) {
+    return allowedDesigns.includes(value) ? value : defaults.design;
   }
 
   function formatMoney(cents) {
@@ -139,6 +157,7 @@
       message: messageInput.value.trim() || defaults.message,
       from: fromInput.value.trim() || defaults.from,
       theme: getTheme(themeInput.value),
+      design: getDesign(activeDesign),
       gift: {
         enabled: giftEnabledInput.checked,
         amountCents,
@@ -161,6 +180,7 @@
       ? "HERE'S TO A BRIGHTER YEAR AHEAD"
       : "THE MOST WONDERFUL TIME OF YEAR";
     card.dataset.theme = values.theme;
+    card.dataset.design = getDesign(values.design);
     document.body.classList.toggle("theme-newyear", newYear);
     document.title = newYear
       ? "A Happy New Year Greeting Made for You"
@@ -185,10 +205,34 @@
     url.searchParams.set("message", values.message);
     url.searchParams.set("from", values.from);
     url.searchParams.set("theme", values.theme);
+    url.searchParams.set("design", getDesign(values.design));
     if (values.gift && values.gift.enabled && values.gift.id) {
       url.searchParams.set("gift", values.gift.id);
     }
     return url.href;
+  }
+
+  function setSelectedDesign(design, previewImmediately) {
+    activeDesign = getDesign(design);
+    document.querySelectorAll(".design-option").forEach((option) => {
+      const selected = option.dataset.design === activeDesign;
+      option.classList.toggle("is-selected", selected);
+      option.setAttribute("aria-pressed", selected ? "true" : "false");
+      option.querySelector(".design-select").textContent = selected ? "Selected" : "Select Design";
+    });
+    if (previewImmediately) {
+      updatePreview();
+    }
+  }
+
+  function setupDesignGallery() {
+    setSelectedDesign(activeDesign, false);
+    document.querySelectorAll(".design-option").forEach((option) => {
+      option.addEventListener("click", () => {
+        setSelectedDesign(option.dataset.design, true);
+        previewStatus.textContent = "Design updated.";
+      });
+    });
   }
 
   function updatePreview() {
@@ -367,11 +411,21 @@
     const resetButton = orderForm.querySelector('button[type="reset"]');
     const responseFrame = document.getElementById("order-response-frame");
     const honeypot = document.getElementById("order-website");
+    const orderRecipient = document.getElementById("order-recipient-name");
+    const orderOccasion = document.getElementById("order-occasion");
+    const orderMessage = document.getElementById("order-message");
+    const orderSender = document.getElementById("order-sender-name");
+    const orderDesign = document.getElementById("order-design");
     let activeSubmissionKey = "";
     let isSubmitting = false;
     let timeoutId = 0;
 
     requestId.value = createOrderRequestId();
+    orderRecipient.value = getParameter("name", "");
+    orderOccasion.value = getTheme(params.get("theme"));
+    orderMessage.value = getParameter("message", "");
+    orderSender.value = getParameter("from", "");
+    orderDesign.value = getDesign(params.get("design"));
     if (endpoint) {
       orderForm.method = "post";
       orderForm.action = endpoint;
@@ -514,6 +568,7 @@
     message: getParameter("message", defaults.message),
     from: getParameter("from", defaults.from),
     theme: getTheme(params.get("theme")),
+    design: getDesign(params.get("design")),
     gift: initialDemoGift || (!editorMode && requestedDemoGiftId
       ? { enabled: true, unavailable: true, status: "pending" }
       : null)
@@ -528,6 +583,8 @@
     messageInput.value = currentValues.message;
     fromInput.value = currentValues.from;
     themeInput.value = currentValues.theme;
+    activeDesign = getDesign(currentValues.design);
+    setupDesignGallery();
     if (initialDemoGift) {
       giftEnabledInput.checked = true;
       giftFields.hidden = false;
@@ -587,6 +644,8 @@
       messageInput.value = defaults.message;
       fromInput.value = defaults.from;
       themeInput.value = defaults.theme;
+      activeDesign = defaults.design;
+      setSelectedDesign(activeDesign, false);
       giftEnabledInput.checked = false;
       giftFields.hidden = true;
       giftAmountSelect.value = "2000";

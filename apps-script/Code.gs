@@ -181,7 +181,16 @@ function validateOrder_(parameters) {
   if (["christmas", "newyear"].indexOf(order.occasion) === -1) {
     throw userError_("Choose Christmas or New Year as the occasion.");
   }
-  if (["Evergreen Classic", "Golden New Year"].indexOf(order.cardDesign) === -1) {
+  if ([
+    "Evergreen Classic",
+    "Golden New Year",
+    "Royal Christmas",
+    "Minimal Christmas",
+    "Cute Christmas",
+    "Romantic Christmas",
+    "Winter Watercolor",
+    "New Year Luxury"
+  ].indexOf(order.cardDesign) === -1) {
     throw userError_("Choose one of the available card designs.");
   }
 

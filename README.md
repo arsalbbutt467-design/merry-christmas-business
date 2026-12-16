@@ -55,6 +55,7 @@ The public card accepts these URL parameters:
 | `message` | Greeting text | `Wishing you a joyful holiday!` |
 | `from` | Sender | `Arsal` |
 | `theme` | `christmas` or `newyear` | `newyear` |
+| `design` | One of the eight card design names | `Royal Christmas` |
 
 Example:
 
@@ -140,6 +141,18 @@ The existing repository is [arsalbbutt467-design/merry-christmas-business](https
 9. GitHub Pages updates only after changes are committed or uploaded to the repository; editing a separate local folder does not publish those changes automatically.
 
 The local `file:///` URL is useful for previewing on your computer, but share the published HTTPS address with customers. Never add payment keys or other secrets to the GitHub repository or website files.
+
+## Eight card designs
+
+The gallery in `?editor=1` includes Evergreen Classic, Golden New Year, Royal Christmas, Minimal Christmas, Cute Christmas, Romantic Christmas, Winter Watercolor, and New Year Luxury. The selected design is included in personalized share links and submitted to the order form as `card_design`.
+
+Personalized links also accept the optional `design` parameter:
+
+```text
+?name=Emma&message=Happy%20holidays&from=Arsal&theme=christmas&design=Royal%20Christmas
+```
+
+Invalid design values fall back to Evergreen Classic.
 
 ## Three demo cards
 

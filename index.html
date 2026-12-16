@@ -26,7 +26,7 @@
     </header>
 
     <main class="layout">
-      <article class="card" id="greeting-card" data-theme="christmas" aria-labelledby="card-title">
+      <article class="card" id="greeting-card" data-theme="christmas" data-design="Evergreen Classic" aria-labelledby="card-title">
         <div class="card-frame" aria-hidden="true"></div>
         <div class="card-content">
           <div class="garland" aria-hidden="true">
@@ -85,6 +85,52 @@
         <p class="panel-intro">A few thoughtful details turn this greeting into something truly yours.</p>
 
         <form id="card-form">
+          <fieldset class="design-gallery" id="design-gallery">
+            <legend>Choose a card design</legend>
+            <div class="design-grid" aria-label="Available greeting card designs">
+              <button class="design-option is-selected" type="button" data-design="Evergreen Classic" aria-pressed="true">
+                <span class="design-preview preview-evergreen" aria-hidden="true"><span>Evergreen</span></span>
+                <span class="design-name">Evergreen Classic</span>
+                <span class="design-select">Selected</span>
+              </button>
+              <button class="design-option" type="button" data-design="Golden New Year" aria-pressed="false">
+                <span class="design-preview preview-golden" aria-hidden="true"><span>Golden Year</span></span>
+                <span class="design-name">Golden New Year</span>
+                <span class="design-select">Select Design</span>
+              </button>
+              <button class="design-option" type="button" data-design="Royal Christmas" aria-pressed="false">
+                <span class="design-preview preview-royal" aria-hidden="true"><span>Royal</span></span>
+                <span class="design-name">Royal Christmas</span>
+                <span class="design-select">Select Design</span>
+              </button>
+              <button class="design-option" type="button" data-design="Minimal Christmas" aria-pressed="false">
+                <span class="design-preview preview-minimal" aria-hidden="true"><span>Simple Joy</span></span>
+                <span class="design-name">Minimal Christmas</span>
+                <span class="design-select">Select Design</span>
+              </button>
+              <button class="design-option" type="button" data-design="Cute Christmas" aria-pressed="false">
+                <span class="design-preview preview-cute" aria-hidden="true"><span>Be Merry</span></span>
+                <span class="design-name">Cute Christmas</span>
+                <span class="design-select">Select Design</span>
+              </button>
+              <button class="design-option" type="button" data-design="Romantic Christmas" aria-pressed="false">
+                <span class="design-preview preview-romantic" aria-hidden="true"><span>With Love</span></span>
+                <span class="design-name">Romantic Christmas</span>
+                <span class="design-select">Select Design</span>
+              </button>
+              <button class="design-option" type="button" data-design="Winter Watercolor" aria-pressed="false">
+                <span class="design-preview preview-watercolor" aria-hidden="true"><span>Winter</span></span>
+                <span class="design-name">Winter Watercolor</span>
+                <span class="design-select">Select Design</span>
+              </button>
+              <button class="design-option" type="button" data-design="New Year Luxury" aria-pressed="false">
+                <span class="design-preview preview-luxury" aria-hidden="true"><span>Luxury Year</span></span>
+                <span class="design-name">New Year Luxury</span>
+                <span class="design-select">Select Design</span>
+              </button>
+            </div>
+          </fieldset>
+
           <label for="name-input">Recipient's name</label>
           <input id="name-input" name="name" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Emma">
 
@@ -204,6 +250,12 @@
             <select id="order-design" name="card_design" required>
               <option value="Evergreen Classic">Evergreen Classic</option>
               <option value="Golden New Year">Golden New Year</option>
+              <option value="Royal Christmas">Royal Christmas</option>
+              <option value="Minimal Christmas">Minimal Christmas</option>
+              <option value="Cute Christmas">Cute Christmas</option>
+              <option value="Romantic Christmas">Romantic Christmas</option>
+              <option value="Winter Watercolor">Winter Watercolor</option>
+              <option value="New Year Luxury">New Year Luxury</option>
             </select>
 
             <label for="order-gift-amount">Optional money gift · DEMO ONLY</label>

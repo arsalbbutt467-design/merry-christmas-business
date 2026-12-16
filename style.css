@@ -476,6 +476,140 @@ h1 {
   margin: 0 0 23px;
 }
 
+.design-gallery {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 12px;
+  border: 1px solid rgba(215, 184, 111, .24);
+}
+
+.design-gallery legend {
+  padding: 0 7px;
+  color: var(--gold-bright);
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.design-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.design-option {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid rgba(215, 184, 111, .18);
+  border-radius: 3px;
+  color: var(--cream);
+  background: rgba(4, 17, 15, .45);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+
+.design-option:hover {
+  border-color: rgba(245, 223, 160, .58);
+  transform: translateY(-1px);
+}
+
+.design-option.is-selected {
+  border-color: var(--gold-bright);
+  background: rgba(215, 184, 111, .12);
+  box-shadow: 0 0 0 1px rgba(245, 223, 160, .15);
+}
+
+.design-preview {
+  position: relative;
+  display: grid;
+  height: 74px;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+.design-preview::before,
+.design-preview::after {
+  position: absolute;
+  content: "";
+}
+
+.preview-evergreen {
+  border: 1px solid #d7b86f;
+  color: #f5dfa0;
+  background: radial-gradient(circle at 50% 75%, #39744f 0 8px, transparent 9px), linear-gradient(145deg, #184736, #071b18);
+}
+
+.preview-golden {
+  border: 1px solid #e6c56d;
+  color: #fff1b6;
+  background: radial-gradient(circle at 18% 24%, #f5df96 0 2px, transparent 3px), radial-gradient(circle at 78% 70%, #d0a63f 0 3px, transparent 4px), linear-gradient(145deg, #2c2b20, #151915);
+}
+
+.preview-royal {
+  border: 3px double #dfb75d;
+  color: #fff0b0;
+  background: linear-gradient(135deg, #55152c, #180c24);
+}
+
+.preview-minimal {
+  border: 1px solid #d4cfc1;
+  color: #313a35;
+  background: linear-gradient(150deg, #fbfaf5, #e7e9e2);
+}
+
+.preview-cute {
+  border: 1px solid #e49aa5;
+  color: #7d4250;
+  background: radial-gradient(circle at 15% 20%, #fff 0 5px, transparent 6px), linear-gradient(145deg, #fff8ef, #f3aeb7);
+}
+
+.preview-romantic {
+  border: 1px solid #d69aa5;
+  color: #fff1ef;
+  background: radial-gradient(circle at 50% 70%, rgba(255,255,255,.18) 0 20px, transparent 21px), linear-gradient(145deg, #4e1d31, #b96a76);
+}
+
+.preview-watercolor {
+  border: 1px solid #b9cbd0;
+  color: #3e5960;
+  background: radial-gradient(ellipse at 25% 65%, rgba(114,155,163,.55), transparent 38%), radial-gradient(ellipse at 72% 25%, rgba(190,205,208,.75), transparent 40%), #edf2f1;
+}
+
+.preview-luxury {
+  border: 1px solid #d7b85c;
+  color: #f9df8c;
+  background: linear-gradient(145deg, #11111b, #25212d);
+  box-shadow: inset 0 0 0 4px #09090e, inset 0 0 0 5px rgba(215,184,92,.65);
+}
+
+.design-name {
+  display: block;
+  min-height: 28px;
+  overflow-wrap: anywhere;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.design-select {
+  display: block;
+  color: var(--gold);
+  font-family: Arial, sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
 .editor-panel form {
   display: flex;
   flex-direction: column;
@@ -824,6 +958,166 @@ body.theme-newyear {
 }
 body.theme-newyear .fireworks {
   display: block;
+}
+
+.card[data-design="Royal Christmas"] {
+  border: 3px double #dcb86a;
+  color: #fff1c9;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(214, 170, 82, .18), transparent 22%),
+    linear-gradient(145deg, #5b1831, #260e24 58%, #14091b);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .46), 0 0 48px rgba(224, 184, 96, .16);
+}
+
+.card[data-design="Royal Christmas"] .card-frame {
+  border: 1px solid rgba(221, 183, 103, .48);
+}
+
+.card[data-design="Royal Christmas"] h1,
+.card[data-design="Royal Christmas"] #recipient,
+.card[data-design="Royal Christmas"] .sender {
+  color: #f6d98b;
+  font-family: Georgia, serif;
+  letter-spacing: .02em;
+}
+
+.card[data-design="Minimal Christmas"] {
+  border-color: #bfc5bc;
+  color: #26362f;
+  background: linear-gradient(145deg, #fffdf7, #ecefe7);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .24);
+}
+
+.card[data-design="Minimal Christmas"] .card-frame,
+.card[data-design="Minimal Christmas"]::before,
+.card[data-design="Minimal Christmas"]::after {
+  border-color: rgba(77, 104, 87, .22);
+}
+
+.card[data-design="Minimal Christmas"] .eyebrow,
+.card[data-design="Minimal Christmas"] .season-label,
+.card[data-design="Minimal Christmas"] .recipient-line,
+.card[data-design="Minimal Christmas"] .message,
+.card[data-design="Minimal Christmas"] .signoff,
+.card[data-design="Minimal Christmas"] .sender,
+.card[data-design="Minimal Christmas"] #recipient,
+.card[data-design="Minimal Christmas"] h1 {
+  color: #31483b;
+  text-shadow: none;
+}
+
+.card[data-design="Minimal Christmas"] .garland,
+.card[data-design="Minimal Christmas"] .gift-row,
+.card[data-design="Minimal Christmas"] .card-footnote {
+  opacity: .55;
+}
+
+.card[data-design="Cute Christmas"] {
+  border-color: #efabb5;
+  background:
+    radial-gradient(circle at 12% 16%, rgba(255,255,255,.6) 0 4px, transparent 5px),
+    radial-gradient(circle at 88% 24%, rgba(255,255,255,.45) 0 3px, transparent 4px),
+    linear-gradient(145deg, #fff4ea, #eeb7c1 58%, #dce9dc);
+  box-shadow: 0 28px 75px rgba(87, 57, 68, .25);
+}
+
+.card[data-design="Cute Christmas"] .eyebrow,
+.card[data-design="Cute Christmas"] .season-label,
+.card[data-design="Cute Christmas"] .recipient-line,
+.card[data-design="Cute Christmas"] .message,
+.card[data-design="Cute Christmas"] .signoff,
+.card[data-design="Cute Christmas"] .sender,
+.card[data-design="Cute Christmas"] #recipient,
+.card[data-design="Cute Christmas"] h1 {
+  color: #7d4856;
+  text-shadow: none;
+}
+
+.card[data-design="Cute Christmas"] .tree-scene {
+  filter: hue-rotate(305deg) saturate(.72) brightness(1.18) drop-shadow(0 5px 10px rgba(125,72,86,.12));
+}
+
+.card[data-design="Cute Christmas"] .bulb-red,
+.card[data-design="Cute Christmas"] .bulb-gold {
+  border-radius: 50%;
+}
+
+.card[data-design="Romantic Christmas"] {
+  border-color: #d9a0a5;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(255, 220, 218, .11), transparent 42%),
+    linear-gradient(145deg, #64273e, #361526 58%, #1d1019);
+  box-shadow: 0 30px 90px rgba(38, 10, 22, .48), 0 0 52px rgba(222, 151, 160, .14);
+}
+
+.card[data-design="Romantic Christmas"] h1,
+.card[data-design="Romantic Christmas"] #recipient,
+.card[data-design="Romantic Christmas"] .sender {
+  color: #f4cac8;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.card[data-design="Romantic Christmas"] .ornament {
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50%;
+  background: #edafb5;
+  transform: rotate(45deg);
+}
+
+.card[data-design="Winter Watercolor"] {
+  border-color: #becfd1;
+  background:
+    radial-gradient(ellipse at 18% 24%, rgba(155, 190, 194, .52), transparent 31%),
+    radial-gradient(ellipse at 82% 66%, rgba(183, 205, 206, .44), transparent 34%),
+    linear-gradient(145deg, #f3f7f5, #dfe9e8);
+  color: #40585d;
+  box-shadow: 0 28px 74px rgba(48, 73, 77, .22);
+}
+
+.card[data-design="Winter Watercolor"] .eyebrow,
+.card[data-design="Winter Watercolor"] .season-label,
+.card[data-design="Winter Watercolor"] .recipient-line,
+.card[data-design="Winter Watercolor"] .message,
+.card[data-design="Winter Watercolor"] .signoff,
+.card[data-design="Winter Watercolor"] .sender,
+.card[data-design="Winter Watercolor"] #recipient,
+.card[data-design="Winter Watercolor"] h1 {
+  color: #405e64;
+  text-shadow: none;
+}
+
+.card[data-design="Winter Watercolor"] .tree-scene {
+  opacity: .78;
+  filter: grayscale(.35) brightness(1.12) saturate(.55);
+}
+
+.card[data-design="New Year Luxury"] {
+  border: 1px solid #d8b85c;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 226, 143, .12), transparent 24%),
+    linear-gradient(145deg, #171521, #0b0b12 58%, #24202d);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, .5), 0 0 50px rgba(221, 183, 87, .11);
+}
+
+.card[data-design="New Year Luxury"]::after {
+  inset: 13px;
+  border: 1px solid rgba(231, 199, 107, .48);
+  box-shadow: inset 0 0 0 5px #101018, inset 0 0 0 6px rgba(231,199,107,.22);
+}
+
+.card[data-design="New Year Luxury"] h1,
+.card[data-design="New Year Luxury"] #recipient,
+.card[data-design="New Year Luxury"] .sender {
+  color: #f4dda0;
+  font-family: Georgia, serif;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.card[data-design="New Year Luxury"] .tree-scene {
+  filter: sepia(.25) brightness(.86) contrast(1.08) drop-shadow(0 5px 15px rgba(0,0,0,.3));
 }
 
 @keyframes bulb-glow {
