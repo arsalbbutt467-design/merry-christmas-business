@@ -9,6 +9,7 @@
     theme: "christmas"
   };
   const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxokZ2X0ILyX9HioOcOoJJpaxo-zNKUN_Rsrup0NuKZ1DJjVzl42Q4fEeNnJ1gLVY4RDA/exec";
+  const ORDER_RESPONSE_ORIGIN = "https://n-mz37ktoajh4t52iefkwnzqg3yovb4pq76akpwoa-0lu-script.googleusercontent.com";
   const params = new URLSearchParams(window.location.search);
   const allowedThemes = ["christmas", "newyear"];
   const snowContainer = document.getElementById("snow");
@@ -353,6 +354,10 @@
     status.dataset.state = state || "error";
   }
 
+  function isAppsScriptResponseOrigin(origin) {
+    return origin === ORDER_RESPONSE_ORIGIN;
+  }
+
   function setupOrderForm() {
     const endpoint = getConfiguredOrderEndpoint();
     const endpointNote = document.getElementById("order-endpoint-note");
@@ -454,15 +459,18 @@
     });
 
     window.addEventListener("message", (event) => {
-      if (event.source !== responseFrame.contentWindow) {
+      if (!isAppsScriptResponseOrigin(event.origin)) {
         return;
       }
 
       const result = event.data;
       if (
         !result ||
+        typeof result !== "object" ||
+        Array.isArray(result) ||
         result.type !== "evergreen-order-result" ||
         typeof result.success !== "boolean" ||
+        typeof result.duplicate !== "boolean" ||
         !activeSubmissionKey ||
         result.submissionKey !== activeSubmissionKey
       ) {
@@ -486,9 +494,10 @@
       unlockForm();
       activeSubmissionKey = "";
       setOrderStatus(
-        typeof result.message === "string" && result.message.length <= 240
+        !result.success && typeof result.message === "string" &&
+          result.message.trim() && result.message.length <= 240
           ? result.message
-          : "The order could not be confirmed. Please check the details and try again.",
+          : "The server response could not confirm the order. Please try again; retries with the same details are protected.",
         "error"
       );
     });

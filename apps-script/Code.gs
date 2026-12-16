@@ -1,5 +1,6 @@
 const ORDER_CONFIG = {
   spreadsheetProperty: "SPREADSHEET_ID",
+  responseOrigin: "https://arsalbbutt467-design.github.io",
   sheetName: "Orders",
   maxPostLength: 30000,
   maxOrdersPerEmailPerWindow: 3,
@@ -89,10 +90,14 @@ function doPost(event) {
         if (!sameOrder_(existing.values, order)) {
           throw userError_("This submission key was already used with different details. Reload the form and submit again.");
         }
+        const existingOrderId = String(existing.values[0] || "");
+        if (!/^EG-\d{8}-[A-F0-9-]{36}$/.test(existingOrderId)) {
+          throw new Error("The existing order ID could not be verified in the Orders sheet.");
+        }
 
         response.success = true;
         response.duplicate = true;
-        response.orderId = String(existing.values[0]);
+        response.orderId = existingOrderId;
         response.message = "";
         return createResponsePage_(response);
       }
@@ -123,10 +128,14 @@ function doPost(event) {
 
       sheet.appendRow(row);
       SpreadsheetApp.flush();
+      const savedOrder = findSubmission_(sheet, order.submissionKey);
+      if (!savedOrder || String(savedOrder.values[0]) !== orderId) {
+        throw new Error("The saved order could not be verified in the Orders sheet.");
+      }
       incrementEmailCount_(order.customerEmail);
 
       response.success = true;
-      response.orderId = orderId;
+      response.orderId = String(savedOrder.values[0]);
       response.message = "";
     } finally {
       lock.releaseLock();
@@ -321,14 +330,16 @@ function userError_(message) {
 }
 
 function createResponsePage_(response) {
-  const message = JSON.stringify(response)
+  const json = JSON.stringify(response)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
   const html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>Order response</title></head>" +
-    "<body><p>Order response received.</p><script>window.parent.postMessage(" + message + ", \"*\");</script></body></html>";
+    "<body><script type=\"application/json\" id=\"order-response\">" + json + "</script>" +
+    "<script>window.top.postMessage(JSON.parse(document.getElementById(\"order-response\").textContent), " +
+    JSON.stringify(ORDER_CONFIG.responseOrigin) + ");</script></body></html>";
   return HtmlService.createHtmlOutput(html)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
