@@ -698,6 +698,12 @@
       const keyMatches = keyPresent && Boolean(activeSubmissionKey) && result.submissionKey === activeSubmissionKey;
       const orderIdValid = isObject && typeof result.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(result.orderId);
       const deliveryUrlValid = isObject && isValidPersonalizedDeliveryUrl(result.deliveryUrl, deliveryFields);
+      const responseFieldNames = isObject ? Object.keys(result).sort().slice(0, 16) : [];
+      const deliveryUrlType = !isObject
+        ? "not-object"
+        : Object.prototype.hasOwnProperty.call(result, "deliveryUrl")
+          ? typeof result.deliveryUrl
+          : "missing";
       if (keyMatches) {
         matchedKeyMessagesSeen += 1;
       }
@@ -710,6 +716,8 @@
         keyPresent,
         keyMatches,
         orderIdValid,
+        responseFieldNames,
+        deliveryUrlType,
         deliveryUrlPresent: isObject && typeof result.deliveryUrl === "string" && Boolean(result.deliveryUrl),
         deliveryUrlValid,
         messageFieldValid: isObject && typeof result.message === "string" && result.message.length <= 240
