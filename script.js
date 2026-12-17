@@ -480,7 +480,10 @@
       const responseOrigin = new URL(origin);
       return responseOrigin.protocol === "https:" &&
         !responseOrigin.port &&
-        /^(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/i.test(responseOrigin.hostname);
+        (
+          responseOrigin.hostname === "script.google.com" ||
+          /^(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/i.test(responseOrigin.hostname)
+        );
     } catch (error) {
       return false;
     }
