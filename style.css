@@ -737,6 +737,128 @@ a:focus-visible {
   color: #f0c58c;
 }
 
+.order-panel form[hidden],
+.order-confirmation[hidden],
+.order-delivery-details[hidden],
+.order-delivery-error[hidden] {
+  display: none;
+}
+
+.order-confirmation {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid rgba(215, 184, 111, .36);
+  background: linear-gradient(150deg, rgba(20, 49, 39, .92), rgba(8, 30, 25, .92));
+  animation: card-arrive .7s ease both;
+}
+
+.order-confirmation h3 {
+  margin: 8px 0;
+  color: var(--gold-bright);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.order-confirmation-intro,
+.order-confirmed-id,
+.manual-share-note,
+.order-payment-note,
+.order-delivery-error {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.order-confirmation-intro {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.order-confirmed-id {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(215, 184, 111, .2);
+  color: #d7dacd;
+}
+
+.order-confirmed-id strong {
+  color: var(--gold-bright);
+  overflow-wrap: anywhere;
+}
+
+.order-delivery-details > label {
+  display: block;
+  margin: 0 0 7px;
+  color: #eee5ce;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.order-delivery-details .share-controls {
+  align-items: stretch;
+}
+
+.order-delivery-details .share-controls input,
+.order-delivery-details .share-controls textarea {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.order-share-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.button-share {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-color: rgba(215, 184, 111, .43);
+  color: var(--gold-bright);
+  background: transparent;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button-share:hover {
+  border-color: var(--gold);
+  background: rgba(215, 184, 111, .1);
+}
+
+.button-open-card {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  text-decoration: none;
+}
+
+.manual-share-note,
+.order-payment-note {
+  margin: 12px 0 0;
+  color: #bec9b8;
+}
+
+.order-delivery-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid #f0b5a8;
+  color: #f0c5ba;
+  background: rgba(150, 51, 42, .12);
+}
+
 .order-honeypot {
   position: absolute;
   left: -10000px;
@@ -1243,6 +1365,20 @@ body.theme-newyear .fireworks {
 
   .editor-panel {
     padding: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .order-confirmation {
+    padding: 16px;
+  }
+
+  .order-delivery-details .share-controls {
+    flex-direction: column;
+  }
+
+  .order-delivery-details .button-copy {
+    width: 100%;
   }
 }
 

@@ -10,6 +10,7 @@
     design: "Evergreen Classic"
   };
   const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbxokZ2X0ILyX9HioOcOoJJpaxo-zNKUN_Rsrup0NuKZ1DJjVzl42Q4fEeNnJ1gLVY4RDA/exec";
+  const CARD_BASE_URL = "https://arsalbbutt467-design.github.io/merry-christmas-business/";
   const params = new URLSearchParams(window.location.search);
   const allowedThemes = ["christmas", "newyear"];
   const allowedDesigns = [
@@ -351,24 +352,92 @@
   }
 
   async function copyShareLink() {
-    copyStatus.textContent = "";
+    await copyTextToClipboard(shareLink.value, shareLink, copyStatus);
+  }
+
+  async function copyTextToClipboard(text, input, status) {
+    status.textContent = "";
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(shareLink.value);
-        copyStatus.textContent = "Link copied. Ready to share!";
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Link copied. Ready to share!";
         return;
       }
     } catch (error) {
-      // Try the local-file-compatible copy method below.
+      status.textContent = "";
     }
 
-    shareLink.focus();
-    shareLink.select();
-    shareLink.setSelectionRange(0, shareLink.value.length);
+    input.focus();
+    input.select();
+    input.setSelectionRange(0, input.value.length);
     const copied = document.execCommand("copy");
-    copyStatus.textContent = copied
+    status.textContent = copied
       ? "Link copied. Ready to share!"
       : "Couldn't copy automatically. Select and copy the link above.";
+  }
+
+  function isValidPersonalizedDeliveryUrl(value, orderFields) {
+    if (typeof value !== "string" || value.length > 4000) {
+      return false;
+    }
+
+    try {
+      const url = new URL(value);
+      const cardBase = new URL(CARD_BASE_URL);
+      const queryKeys = Array.from(url.searchParams.keys());
+      return url.protocol === "https:" &&
+        url.origin === cardBase.origin &&
+        url.pathname === cardBase.pathname &&
+        !url.username &&
+        !url.password &&
+        !url.hash &&
+        queryKeys.length === 6 &&
+        queryKeys.every(key => ["name", "message", "from", "theme", "design", "card"].includes(key)) &&
+        url.searchParams.get("name") === orderFields.recipient.value.trim() &&
+        url.searchParams.get("message") === orderFields.message.value.replace(/\r\n?/g, "\n").trim() &&
+        url.searchParams.get("from") === orderFields.sender.value.trim() &&
+        url.searchParams.get("theme") === orderFields.occasion.value &&
+        url.searchParams.get("design") === orderFields.design.value &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(url.searchParams.get("card") || "");
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function showOrderConfirmation(result, deliveryUrl) {
+    const confirmation = document.getElementById("order-confirmation");
+    const deliveryDetails = document.getElementById("order-delivery-details");
+    const deliveryError = document.getElementById("order-delivery-error");
+    document.getElementById("order-title").textContent = "Order confirmation.";
+    document.getElementById("confirmed-order-id").textContent = result.orderId;
+
+    if (deliveryUrl) {
+      const linkInput = document.getElementById("order-delivery-link");
+      linkInput.value = deliveryUrl;
+      document.getElementById("order-confirmation-title").textContent = "Your personalized card link is ready.";
+      document.getElementById("order-confirmation-intro").textContent =
+        `Order ${result.orderId} was saved${result.duplicate ? " earlier" : ""}. Open or share your card using the link below.`;
+      document.getElementById("whatsapp-share-button").href =
+        `https://wa.me/?text=${encodeURIComponent(`I made a personalized holiday card for you: ${deliveryUrl}`)}`;
+      document.getElementById("facebook-share-button").href =
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(deliveryUrl)}`;
+      document.getElementById("open-card-button").href = deliveryUrl;
+      deliveryDetails.hidden = false;
+      deliveryError.hidden = true;
+      deliveryError.textContent = "";
+    } else {
+      document.getElementById("order-confirmation-title").textContent = "Your order is saved, but the card link is unavailable.";
+      document.getElementById("order-confirmation-intro").textContent =
+        `Order ${result.orderId} was saved, but the server did not return a verified personalized card link.`;
+      deliveryDetails.hidden = true;
+      deliveryError.textContent =
+        "The card has not been delivered or confirmed. Please contact the site owner with this Order ID; do not submit the same order again.";
+      deliveryError.hidden = false;
+    }
+
+    orderForm.hidden = true;
+    confirmation.hidden = false;
+    confirmation.focus();
   }
 
   function createOrderRequestId() {
@@ -460,6 +529,13 @@
     const orderMessage = document.getElementById("order-message");
     const orderSender = document.getElementById("order-sender-name");
     const orderDesign = document.getElementById("order-design");
+    const deliveryFields = {
+      recipient: orderRecipient,
+      occasion: orderOccasion,
+      message: orderMessage,
+      sender: orderSender,
+      design: orderDesign
+    };
     let activeSubmissionKey = "";
     let isSubmitting = false;
     let timeoutId = 0;
@@ -621,6 +697,7 @@
       const keyPresent = isObject && typeof result.submissionKey === "string" && result.submissionKey.length > 0;
       const keyMatches = keyPresent && Boolean(activeSubmissionKey) && result.submissionKey === activeSubmissionKey;
       const orderIdValid = isObject && typeof result.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(result.orderId);
+      const deliveryUrlValid = isObject && isValidPersonalizedDeliveryUrl(result.deliveryUrl, deliveryFields);
       if (keyMatches) {
         matchedKeyMessagesSeen += 1;
       }
@@ -633,6 +710,8 @@
         keyPresent,
         keyMatches,
         orderIdValid,
+        deliveryUrlPresent: isObject && typeof result.deliveryUrl === "string" && Boolean(result.deliveryUrl),
+        deliveryUrlValid,
         messageFieldValid: isObject && typeof result.message === "string" && result.message.length <= 240
       });
 
@@ -655,7 +734,8 @@
       logOrderDiagnostic("correlated-response-accepted", {
         success: result.success,
         duplicate: result.duplicate,
-        orderIdValid
+        orderIdValid,
+        deliveryUrlValid
       });
       resetButton.disabled = false;
       submitButton.textContent = "Place Order";
@@ -663,8 +743,7 @@
       if (result.success && orderIdValid) {
         orderFields.disabled = true;
         submitButton.disabled = true;
-        const duplicateText = result.duplicate ? " This was already saved." : "";
-        setOrderStatus(`Order ${result.orderId} was confirmed and saved.${duplicateText} This confirms your request only; no payment was collected (Not configured / Unpaid), and no card has been delivered.`, "success");
+        showOrderConfirmation(result, deliveryUrlValid ? result.deliveryUrl : "");
         activeSubmissionKey = "";
         return;
       }
@@ -682,6 +761,15 @@
           ? result.message
           : "The server response could not confirm the order. Please try again; retries with the same details are protected.",
         "error"
+      );
+    });
+
+    document.getElementById("copy-order-link-button").addEventListener("click", () => {
+      const linkInput = document.getElementById("order-delivery-link");
+      copyTextToClipboard(
+        linkInput.value,
+        linkInput,
+        document.getElementById("order-link-copy-status")
       );
     });
   }

@@ -1,6 +1,7 @@
 const ORDER_CONFIG = {
   spreadsheetProperty: "SPREADSHEET_ID",
   responseOrigin: "https://arsalbbutt467-design.github.io",
+  cardBaseUrl: "https://arsalbbutt467-design.github.io/merry-christmas-business/",
   sheetName: "Orders",
   maxPostLength: 30000,
   maxOrdersPerEmailPerWindow: 3,
@@ -71,6 +72,7 @@ function doPost(event) {
     success: false,
     duplicate: false,
     orderId: "",
+    deliveryUrl: "",
     submissionKey: typeof parameters.submission_key === "string"
       ? parameters.submission_key.slice(0, 80)
       : "",
@@ -100,12 +102,15 @@ function doPost(event) {
           throw new Error("The existing order ID could not be verified in the Orders sheet.");
         }
 
+        const existingDeliveryUrl = getOrCreateDeliveryUrl_(sheet, existing, order);
         response.success = true;
         response.duplicate = true;
         response.orderId = existingOrderId;
+        response.deliveryUrl = existingDeliveryUrl;
         response.message = "";
         logOrderDiagnostic_("duplicate-verified", {
           orderIdFormatValid: true,
+          deliveryUrlValid: true,
           responseWillConfirm: true
         });
         return createResponsePage_(response);
@@ -116,6 +121,7 @@ function doPost(event) {
       const now = new Date();
       const timezone = sheet.getParent().getSpreadsheetTimeZone() || Session.getScriptTimeZone();
       const orderId = `EG-${Utilities.formatDate(now, timezone, "yyyyMMdd")}-${Utilities.getUuid().toUpperCase()}`;
+      const deliveryUrl = createPersonalizedDeliveryUrl_(order);
       const row = [
         orderId,
         now,
@@ -131,23 +137,29 @@ function doPost(event) {
         "Not configured / Unpaid",
         "New",
         safeCellValue_(order.additionalInstructions),
-        "",
+        deliveryUrl,
         order.submissionKey
       ];
 
       sheet.appendRow(row);
       SpreadsheetApp.flush();
       const savedOrder = findSubmission_(sheet, order.submissionKey);
-      if (!savedOrder || String(savedOrder.values[0]) !== orderId) {
+      if (
+        !savedOrder ||
+        String(savedOrder.values[0]) !== orderId ||
+        String(savedOrder.values[14]) !== deliveryUrl
+      ) {
         throw new Error("The saved order could not be verified in the Orders sheet.");
       }
       incrementEmailCount_(order.customerEmail);
 
       response.success = true;
       response.orderId = String(savedOrder.values[0]);
+      response.deliveryUrl = String(savedOrder.values[14]);
       response.message = "";
       logOrderDiagnostic_("sheet-save-verified", {
         orderIdFormatValid: /^EG-\d{8}-[A-F0-9-]{36}$/.test(response.orderId),
+        deliveryUrlValid: isPersonalizedDeliveryUrl_(response.deliveryUrl, order),
         submissionKeyPresent: Boolean(response.submissionKey)
       });
     } finally {
@@ -298,6 +310,52 @@ function findSubmission_(sheet, submissionKey) {
     : null;
 }
 
+function createPersonalizedDeliveryUrl_(order) {
+  return personalizedDeliveryUrlPrefix_(order) + Utilities.getUuid();
+}
+
+function getOrCreateDeliveryUrl_(sheet, existing, order) {
+  const savedUrl = String(existing.values[14] || "");
+  if (savedUrl) {
+    if (!isPersonalizedDeliveryUrl_(savedUrl, order)) {
+      throw new Error("The existing personalized delivery link could not be verified.");
+    }
+    return savedUrl;
+  }
+
+  const deliveryUrl = createPersonalizedDeliveryUrl_(order);
+  sheet.getRange(existing.rowNumber, 15).setValue(deliveryUrl);
+  SpreadsheetApp.flush();
+  const verifiedOrder = findSubmission_(sheet, order.submissionKey);
+  if (
+    !verifiedOrder ||
+    String(verifiedOrder.values[0]) !== String(existing.values[0]) ||
+    String(verifiedOrder.values[14]) !== deliveryUrl
+  ) {
+    throw new Error("The personalized delivery link could not be verified in the Orders sheet.");
+  }
+  return deliveryUrl;
+}
+
+function personalizedDeliveryUrlPrefix_(order) {
+  return ORDER_CONFIG.cardBaseUrl +
+    "?name=" + encodeURIComponent(order.recipientName) +
+    "&message=" + encodeURIComponent(order.greetingMessage) +
+    "&from=" + encodeURIComponent(order.senderName) +
+    "&theme=" + encodeURIComponent(order.occasion) +
+    "&design=" + encodeURIComponent(order.cardDesign) +
+    "&card=";
+}
+
+function isPersonalizedDeliveryUrl_(url, order) {
+  if (typeof url !== "string") {
+    return false;
+  }
+  const prefix = personalizedDeliveryUrlPrefix_(order);
+  return url.indexOf(prefix) === 0 &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(url.slice(prefix.length));
+}
+
 function enforceEmailLimit_(email) {
   const key = emailCacheKey_(email);
   const cache = CacheService.getScriptCache();
@@ -359,7 +417,10 @@ function createResponsePage_(response) {
     success: response.success === true,
     duplicate: response.duplicate === true,
     submissionKeyPresent: typeof response.submissionKey === "string" && Boolean(response.submissionKey),
-    orderIdFormatValid: typeof response.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(response.orderId)
+    orderIdFormatValid: typeof response.orderId === "string" && /^EG-\d{8}-[A-F0-9-]{36}$/.test(response.orderId),
+    deliveryUrlPresent: typeof response.deliveryUrl === "string" && Boolean(response.deliveryUrl),
+    deliveryUrlOnCardSite: typeof response.deliveryUrl === "string" &&
+      response.deliveryUrl.indexOf(ORDER_CONFIG.cardBaseUrl) === 0
   });
   const json = JSON.stringify(response)
     .replace(/</g, "\\u003c")
